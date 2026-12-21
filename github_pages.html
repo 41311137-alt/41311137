@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>關於我 | About Me</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 與 Inter 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0f172a',
+            cardbg: '#1e293b',
+            accent: '#38bdf8',
+            accentHover: '#0ea5e9',
+            softborder: '#334155',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 編輯模式下的視覺提示 */
+    .editing-active [contenteditable="true"] {
+      outline: 1.5px dashed rgba(56, 189, 248, 0.7);
+      outline-offset: 4px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.06);
+      transition: all 0.2s ease;
+    }
+    .editing-active [contenteditable="true"]:focus {
+      outline: 2px solid #38bdf8;
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+  </style>
+</head>
+<body class="bg-slatebg text-[#f8fafc] font-sans antialiased leading-relaxed min-h-screen py-8 px-4">
+
+  <!-- 右上角低調工具列（不包含在匯出的純淨 HTML 中） -->
+  <div id="editor-toolbar" class="fixed top-4 right-4 z-50 flex items-center gap-2 bg-cardbg/90 backdrop-blur-md border border-softborder rounded-full p-1.5 shadow-lg">
+    <button
+      id="toggle-edit-btn"
+      type="button"
+      class="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/60 transition-colors cursor-pointer"
+      title="切換編輯預覽模式"
+    >
+      <span id="edit-dot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
+      <span id="edit-label">編輯預覽</span>
+    </button>
+
+    <button
+      id="copy-html-btn"
+      type="button"
+      class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent text-slatebg hover:bg-accentHover transition-colors cursor-pointer"
+    >
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+      </svg>
+      <span>複製完整 HTML</span>
+    </button>
+  </div>
+
+  <!-- 自訂訊息提示框 (Toast) -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-accent text-slatebg font-semibold text-sm shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+  >
+    已複製到剪貼簿！
+  </div>
+
+  <!-- 編輯提示條（開啟編輯模式時顯示） -->
+  <div id="edit-hint" class="hidden max-w-[820px] mx-auto mb-4 px-4 py-2.5 rounded-xl bg-accent/10 border border-accent/30 text-accent text-xs sm:text-sm text-center">
+    已開啟編輯模式：直接點擊下方虛線框內的文字（名字、職稱、地點、關於我）即可即時修改，完成後點右上角「複製完整 HTML」即可放到 GitHub！
+  </div>
+
+  <!-- 主要內容容器（置中最大寬度 820px） -->
+  <main id="portfolio-root" class="max-w-[820px] mx-auto space-y-6">
+
+    <!-- 頁首區塊 (Header) -->
+    <header class="text-center px-6 py-12 bg-gradient-to-br from-cardbg to-slatebg border border-softborder rounded-2xl shadow-lg">
+      <div
+        class="w-28 h-28 mx-auto mb-5 rounded-full bg-accent/10 border-2 border-accent flex items-center justify-center text-5xl select-none"
+        aria-hidden="true"
+      >
+        👋
+      </div>
+      <h1 id="field-name" class="editable text-3xl sm:text-4xl font-bold tracking-wide text-white mb-2">
+        你的名字（Your Name）
+      </h1>
+      <p id="field-tagline" class="editable text-accent text-base sm:text-lg font-medium mb-3">
+        你的職稱或定位｜例如：軟體工程師 / 創作者 / 終身學習者
+      </p>
+      <p id="field-location" class="editable text-slate-400 text-sm sm:text-base">
+        📍 台灣・高雄
+      </p>
+    </header>
+
+    <!-- 關於我 (About Me) -->
+    <section class="bg-cardbg border border-softborder rounded-2xl p-6 sm:p-8 shadow-md">
+      <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-accent pl-3">
+        關於我
+      </h2>
+      <div id="field-about" class="editable space-y-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+        <p>
+          你好！我是<strong class="text-white">［你的名字］</strong>，目前居住在台灣。我對<strong class="text-white">［你的核心領域，例如：網頁開發、AI 應用、設計或資料分析］</strong>充滿熱情，喜歡動手把想法變成實際可用的工具與作品。
+        </p>
+        <p>
+          在工作與學習之餘，我習慣透過寫程式、記錄筆記與開源專案來持續精進自己。這個頁面用來整理我的專長、作品與聯絡方式，歡迎隨時交流！
+        </p>
+      </div>
+    </section>
+
+    <!-- 專長與技能 (Skills) -->
+    <section class="bg-cardbg border border-softborder rounded-2xl p-6 sm:p-8 shadow-md">
+      <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-accent pl-3">
+        專長與技能
+      </h2>
+      <div class="flex flex-wrap gap-2.5">
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          HTML / CSS / JavaScript
+        </span>
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          Python
+        </span>
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          Git &amp; GitHub
+        </span>
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          問題解決
+        </span>
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          持續學習
+        </span>
+        <span class="bg-accent/10 text-accent border border-accent/30 px-4 py-1.5 rounded-full text-sm font-medium">
+          ＋ 可自行替換或新增
+        </span>
+      </div>
+    </section>
+
+    <!-- 精選專案 (Projects) -->
+    <section class="bg-cardbg border border-softborder rounded-2xl p-6 sm:p-8 shadow-md">
+      <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-accent pl-3">
+        精選專案
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <article class="bg-slatebg/60 border border-softborder rounded-xl p-5 flex flex-col justify-between hover:border-accent/50 transition-colors">
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-2">專案名稱一</h3>
+            <p class="text-slate-400 text-sm mb-4">
+              簡短描述這個專案解決了什麼問題，以及你使用了哪些技術。
+            </p>
+          </div>
+          <a
+            href="https://github.com/your-username/project-one"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-accent hover:text-accentHover text-sm font-medium inline-flex items-center gap-1 hover:underline"
+          >
+            查看原始碼 →
+          </a>
+        </article>
+
+        <article class="bg-slatebg/60 border border-softborder rounded-xl p-5 flex flex-col justify-between hover:border-accent/50 transition-colors">
+          <div>
+            <h3 class="text-lg font-semibold text-white mb-2">專案名稱二</h3>
+            <p class="text-slate-400 text-sm mb-4">
+              簡短描述專案亮點、成果或你在其中的角色。
+            </p>
+          </div>
+          <a
+            href="https://github.com/your-username/project-two"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-accent hover:text-accentHover text-sm font-medium inline-flex items-center gap-1 hover:underline"
+          >
+            查看原始碼 →
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 聯絡方式 (Contact) -->
+    <section class="bg-cardbg border border-softborder rounded-2xl p-6 sm:p-8 shadow-md">
+      <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-accent pl-3">
+        聯絡方式
+      </h2>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="mailto:your-email@example.com"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-accent hover:bg-accentHover text-slatebg font-semibold text-sm transition-all hover:-translate-y-0.5"
+        >
+          寄信給我
+        </a>
+        <a
+          href="https://github.com/your-username"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-slatebg/70 border border-softborder hover:border-accent text-white font-medium text-sm transition-all hover:-translate-y-0.5"
+        >
+          GitHub
+        </a>
+        <a
+          href="https://www.linkedin.com/in/your-username"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-slatebg/70 border border-softborder hover:border-accent text-white font-medium text-sm transition-all hover:-translate-y-0.5"
+        >
+          LinkedIn
+        </a>
+      </div>
+    </section>
+
+    <!-- 頁尾 (Footer) -->
+    <footer class="text-center text-slate-400 text-xs sm:text-sm pt-2 pb-4">
+      <p>© 2026 <span id="footer-name">［你的名字］</span> · Hosted on GitHub Pages</p>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-edit-btn');
+      const copyBtn = document.getElementById('copy-html-btn');
+      const editDot = document.getElementById('edit-dot');
+      const editLabel = document.getElementById('edit-label');
+      const editHint = document.getElementById('edit-hint');
+      const toast = document.getElementById('toast');
+      const editableFields = document.querySelectorAll('.editable');
+      const fieldName = document.getElementById('field-name');
+      const footerName = document.getElementById('footer-name');
+
+      let isEditing = false;
+
+      // 顯示自訂提示訊息
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2500);
+      }
+
+      // 同步更新頁尾名字
+      fieldName.addEventListener('input', () => {
+        const text = fieldName.textContent.trim();
+        footerName.textContent = text || '［你的名字］';
+      });
+
+      // 切換編輯預覽模式
+      toggleBtn.addEventListener('click', () => {
+        isEditing = !isEditing;
+        document.body.classList.toggle('editing-active', isEditing);
+
+        editableFields.forEach((el) => {
+          el.setAttribute('contenteditable', isEditing ? 'true' : 'false');
+        });
+
+        if (isEditing) {
+          editDot.classList.remove('bg-slate-500');
+          editDot.classList.add('bg-accent');
+          editLabel.textContent = '結束編輯';
+          copyBtn.classList.remove('hidden');
+          copyBtn.classList.add('flex');
+          editHint.classList.remove('hidden');
+        } else {
+          editDot.classList.remove('bg-accent');
+          editDot.classList.add('bg-slate-500');
+          editLabel.textContent = '編輯預覽';
+          copyBtn.classList.add('hidden');
+          copyBtn.classList.remove('flex');
+          editHint.classList.add('hidden');
+        }
+      });
+
+      // 產生乾淨可放上 GitHub Pages 的 HTML 並複製到剪貼簿
+      copyBtn.addEventListener('click', () => {
+        try {
+          const cloneRoot = document.getElementById('portfolio-root').cloneNode(true);
+          cloneRoot.querySelectorAll('[contenteditable]').forEach((el) => {
+            el.removeAttribute('contenteditable');
+            el.classList.remove('editable');
+          });
+
+          const cleanHTML = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>關於我 | About Me</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0f172a',
+            cardbg: '#1e293b',
+            accent: '#38bdf8',
+            accentHover: '#0ea5e9',
+            softborder: '#334155',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          }
+        }
+      }
+    }
+  <\/script>
+</head>
+<body class="bg-slatebg text-[#f8fafc] font-sans antialiased leading-relaxed min-h-screen py-8 px-4">
+  ${cloneRoot.outerHTML}
+</body>
+</html>`;
+
+          const textarea = document.createElement('textarea');
+          textarea.value = cleanHTML;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+
+          showToast('已複製完整 HTML！可直接貼到 GitHub 的 index.html');
+        } catch (err) {
+          showToast('複製失敗，請重試');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
